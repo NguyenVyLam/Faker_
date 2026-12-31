@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhà Be Hồng Nhạt — Faker & Mèo Đen</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(180deg, #ffd6e7, #ffeef5 58%, #f3e6dc);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      color: #3a2736;
+    }
+    .wrap { width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 10px; }
+    .top, .panel, .mansion {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #f5cde0;
+      border-radius: 22px;
+      box-shadow: 0 10px 26px rgba(96, 46, 82, 0.12);
+    }
+    .top { padding: 11px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+    .badges { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .badge { background: #fff4f8; border: 1px solid #f3c8dc; color: #4a3142; padding: 5px 11px; border-radius: 999px; font-size: 13px; }
+    .badge.pts { background: #fff7ea; border-color: #f0cfa0; color: #7a5220; }
+
+    .mansion {
+      position: relative;
+      height: 390px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .room-bg {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      border-right: 2px solid rgba(255,255,255,0.75);
+    }
+    .room-bg:last-child { border-right: none; }
+    .bg-kitchen { background: linear-gradient(180deg, #f8ebe0, #ebd3c0 68%, #d9beaa 68%); }
+    .bg-hall { background: linear-gradient(180deg, #ffd6e7, #ffeef5 64%, #e7d2c2 64%); }
+    .bg-gaming { background: linear-gradient(180deg, #f7e8ef, #ebd6e2 68%, #d6c3cb 68%); }
+    .bg-trophy { background: linear-gradient(180deg, #fff2f7, #f5dce8 68%, #dec5d0 68%); }
+
+    .room-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .room-tag {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 6;
+      background: rgba(255, 255, 255, 0.92); color: #3a2736;
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid #f2c8dc; white-space: nowrap;
+    }
+
+    .say {
+      position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96); color: #3a2736; border: 1.5px solid #f2c4d9;
+      padding: 6px 16px; border-radius: 999px; font-weight: 700; font-size: 13px;
+      z-index: 12; max-width: 92%; text-align: center; box-shadow: 0 6px 14px rgba(96,46,82,0.12);
+    }
+    .coin-pop {
+      position: absolute; z-index: 13; display: none; cursor: pointer;
+      background: linear-gradient(135deg, #ffe066, #f59f00); color: #472d00;
+      border: 2px solid #fff; border-radius: 999px; padding: 7px 13px; font-weight: 800; font-size: 13px;
+    }
+
+    .squad {
+      position: absolute; bottom: 16px; left: 37.5%;
+      transform: translateX(-50%);
+      z-index: 8; display: flex; align-items: flex-end; gap: 14px;
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .squad.r-kitchen { left: 16%; }
+    .squad.r-gaming { left: 62.5%; }
+    .squad.r-trophy { left: 87.5%; }
+
+    .unit { text-align: center; cursor: pointer; transition: transform 0.3s ease; }
+    .faker-img { width: 118px; height: auto; object-fit: contain; background: transparent; display: none; }
+    .utag { display: inline-block; background: rgba(58, 39, 54, 0.82); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+
+    .bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .bar-card { background: rgba(255, 255, 255, 0.94); border: 1.5px solid #f5cde0; border-radius: 14px; padding: 8px 12px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .track { height: 8px; background: #f2e4ea; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg, #ec6fa6, #ffa3c8); transition: width 0.25s; }
+
+    .panel { padding: 13px; display: flex; flex-direction: column; gap: 10px; }
+    .quest-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #fff5f9; border: 1.5px solid #f3c8dc; border-radius: 14px; padding: 9px 13px; font-size: 13px; font-weight: 700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.act {
+      border: none; border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 13px;
+      cursor: pointer; background: #ec6fa6; color: #fff;
+    }
+    button.act:hover { background: #d4558d; }
+    button.act.soft { background: #f4e6ec; color: #4a3142; }
+    button.act.lol { background: linear-gradient(135deg, #ec6fa6, #b84a7c); color: #fff; }
+    button.act:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .minigame { display: none; background: #fff5f9; border: 2px solid #f0c2d7; border-radius: 16px; padding: 12px; text-align: center; }
+    .minigame.on { display: block; }
+    .rail { position: relative; height: 24px; background: #efe0e7; border-radius: 999px; margin: 10px 0; overflow: hidden; }
+    .target { position: absolute; top: 0; bottom: 0; background: #f48fb1; opacity: 0.65; }
+    .needle { position: absolute; top: 0; bottom: 0; width: 8px; background: #8c2d58; transform: translateX(-50%); }
+    .dots { display: flex; justify-content: center; gap: 7px; margin: 10px 0; flex-wrap: wrap; }
+    .dot { width: 28px; height: 28px; border-radius: 999px; background: #f2dce6; border: 2px solid #ec6fa6; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #69364e; }
+    .dot.done { background: #ec6fa6; color: #fff; }
+    .tap-arena { position: relative; height: 120px; background: #fff9fb; border: 1.5px solid #f0c2d7; border-radius: 14px; margin: 8px 0; overflow: hidden; }
+    .tap-btn { position: absolute; border: none; border-radius: 999px; padding: 8px 14px; font-weight: 800; cursor: pointer; background: #ec6fa6; color: #fff; box-shadow: 0 4px 10px rgba(96,46,82,0.18); }
+    .hazard { position: absolute; width: 44px; height: 44px; border-radius: 999px; background: rgba(180, 65, 108, 0.32); border: 2px solid #b4416c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>🌸 Nhà Be Hồng Nhạt — Faker & Mèo Đen</div>
+      <div class="badges">
+        <div class="badge pts">💗 Điểm NV: <span id="pts">0</span>/30</div>
+        <div class="badge">📋 NV ngày: <span id="qDone">0</span>/15</div>
+        <div class="badge">🏆 Cúp sạch: <span id="trophyClean">0</span>/6</div>
+        <div class="badge">🪙 <span id="coins">45</span> xu</div>
+        <div class="badge" id="dayBadge">Ngày 1 · Sáng</div>
+        <button class="act soft" style="padding:5px 10px;" id="resetBtn">Làm lại</button>
+      </div>
+    </div>
+
+    <div class="bars">
+      <div class="bar-card"><div class="bar-top"><span>No bụng</span><span id="vHunger">75%</span></div><div class="track"><div class="fill" id="bHunger"></div></div></div>
+      <div class="bar-card"><div class="bar-top"><span>Vui vẻ</span><span id="vLove">75%</span></div><div class="track"><div class="fill" id="bLove"></div></div></div>
+      <div class="bar-card"><div class="bar-top"><span>Sức lực</span><span id="vEnergy">75%</span></div><div class="track"><div class="fill" id="bEnergy"></div></div></div>
+      <div class="bar-card"><div class="bar-top"><span>Độ bóng cúp</span><span id="vTrophy">0%</span></div><div class="track"><div class="fill" id="bTrophy"></div></div></div>
+    </div>
+
+    <div class="mansion" id="mansion">
+      <div class="room-bg bg-kitchen">
+        <img src="room-kitchen.jpg" alt="Bếp anh đào" class="room-photo" id="imgKitchen" onerror="markMissing('room-kitchen.jpg', this)" />
+        <span class="room-tag">🍳 Bếp anh đào</span>
+      </div>
+      <div class="room-bg bg-hall">
+        <span class="room-tag">🛋️ Sân & Khách</span>
+        <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;" viewBox="0 0 260 390" preserveAspectRatio="none">
+          <rect x="38" y="64" width="184" height="118" rx="14" fill="#fff9fc" stroke="#e4bfd0" stroke-width="4" />
+          <line x1="130" y1="64" x2="130" y2="182" stroke="#e4bfd0" stroke-width="3" />
+          <circle cx="72" cy="108" r="14" fill="#f7c8dc" opacity="0.8" />
+          <circle cx="96" cy="96" r="10" fill="#ffd9e8" opacity="0.9" />
+          <circle cx="192" cy="118" r="13" fill="#f7c8dc" opacity="0.75" />
+          <rect x="20" y="58" width="24" height="132" rx="8" fill="#f3d6e4" opacity="0.9" />
+          <rect x="216" y="58" width="24" height="132" rx="8" fill="#f3d6e4" opacity="0.9" />
+          <rect x="76" y="204" width="108" height="44" rx="8" fill="#fff" stroke="#e5c2d2" stroke-width="3" />
+          <circle cx="130" cy="226" r="10" fill="#f4a8c5" opacity="0.7" />
+          <rect x="86" y="294" width="88" height="12" rx="5" fill="#d9beaa" />
+          <rect x="100" y="306" width="8" height="24" fill="#b89984" />
+          <rect x="152" y="306" width="8" height="24" fill="#b89984" />
+          <ellipse cx="34" cy="316" rx="14" ry="12" fill="#9bc7a8" />
+          <rect x="24" y="324" width="20" height="18" rx="4" fill="#d8b49c" />
+          <rect x="48" y="308" width="164" height="46" rx="14" fill="#f5d9e6" stroke="#c99ab0" stroke-width="2.5" />
+          <rect x="36" y="318" width="24" height="36" rx="10" fill="#ecc4d7" />
+          <rect x="200" y="318" width="24" height="36" rx="10" fill="#ecc4d7" />
+          <rect x="64" y="322" width="132" height="18" rx="8" fill="#fff9fb" />
+        </svg>
+      </div>
+      <div class="room-bg bg-gaming">
+        <img src="room-gaming.jpg" alt="Phòng Gaming & Giường" class="room-photo" id="imgGaming" onerror="markMissing('room-gaming.jpg', this)" />
+        <span class="room-tag">🎮 Phòng Gaming & Giường</span>
+      </div>
+      <div class="room-bg bg-trophy">
+        <img src="room-trophy.jpg" alt="Phòng 6 Cúp" class="room-photo" id="imgTrophy" onerror="markMissing('room-trophy.jpg', this)" />
+        <span class="room-tag">🏆 Phòng 6 Cúp</span>
+      </div>
+
+      <div class="say" id="say">Đang kiểm tra ảnh nền 3 phòng...</div>
+      <button class="coin-pop" id="coinPop">🪙 +12 xu!</button>
+
+      <div class="squad" id="squad">
+        <div class="unit" id="fakerUnit">
+          <img src="faker-sakura.png" alt="Faker" class="faker-img" id="fakerImg" />
+          <svg id="fakerSvg" width="108" height="148" viewBox="0 0 150 210">
+            <path d="M40 112 Q75 102 110 112 L117 160 L33 160 Z" fill="#ec6fa6" stroke="#5b3f4f" stroke-width="3" />
+            <circle cx="75" cy="76" r="38" fill="#ffe4d6" stroke="#5b3f4f" stroke-width="3" />
+            <path d="M36 74 Q39 28 76 28 Q113 28 114 74 Q101 52 84 56 Q73 43 62 58 Q48 53 36 74 Z" fill="#463842" />
+            <circle cx="59" cy="78" r="4" fill="#463842" /><circle cx="91" cy="78" r="4" fill="#463842" />
+          </svg>
+          <div><span class="utag">Faker</span></div>
+        </div>
+
+        <div class="unit" id="catUnit">
+          <svg width="86" height="100" viewBox="0 0 120 140">
+            <ellipse cx="60" cy="98" rx="31" ry="27" fill="#3a2f3a" />
+            <polygon points="34,56 28,22 54,43" fill="#3a2f3a" />
+            <polygon points="86,56 92,22 66,43" fill="#3a2f3a" />
+            <polygon points="38,52 34,31 50,44" fill="#f7c8dc" />
+            <polygon points="82,52 86,31 70,44" fill="#f7c8dc" />
+            <circle cx="60" cy="58" r="29" fill="#3a2f3a" />
+            <circle cx="48" cy="57" r="6" fill="#ffe58f" /><circle cx="72" cy="57" r="6" fill="#ffe58f" />
+            <circle cx="48" cy="57" r="2.5" fill="#2b202b" /><circle cx="72" cy="57" r="2.5" fill="#2b202b" />
+            <ellipse cx="39" cy="66" rx="5" ry="3" fill="#f4a8c5" opacity="0.85" />
+            <ellipse cx="81" cy="66" rx="5" ry="3" fill="#f4a8c5" opacity="0.85" />
+            <path d="M40 84 Q60 94 80 84" fill="none" stroke="#f2a7c6" stroke-width="6" stroke-linecap="round" />
+            <circle cx="60" cy="89" r="5" fill="#ffd6e7" />
+          </svg>
+          <div><span class="utag">Mèo Đen</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="quest-row">
+        <span id="questLabel">📌 Nhiệm vụ 1/15: ...</span>
+        <button class="act" id="playQuestBtn">Chơi mini-game nhiệm vụ</button>
+      </div>
+
+      <div class="actions">
+        <button class="act soft" id="cookBtn">🍳 Nấu ăn (-10 xu)</button>
+        <button class="act soft" id="catBtn">🐱 Dỗ Mèo Đen</button>
+        <button class="act lol" id="lolBtn" disabled>🎮 Vào bàn LMHT (cần 30đ · game song hành)</button>
+      </div>
+
+      <div class="minigame" id="barGame">
+        <div style="font-weight:800;font-size:13px;" id="barTitle">Canh nhịp</div>
+        <div class="rail">
+          <div class="target" id="target" style="left:35%;width:30%;"></div>
+          <div class="needle" id="needle" style="left:0%;"></div>
+        </div>
+        <button class="act" id="stopBarBtn">Chốt!</button>
+      </div>
+
+      <div class="minigame" id="wipeGame">
+        <div style="font-weight:800;font-size:13px;" id="wipeTitle">Lau bóng / Dọn dẹp (6 nhịp)</div>
+        <div class="dots" id="wipeDots"></div>
+        <button class="act" id="wipeBtn">✨ Thực hiện nhịp</button>
+      </div>
+
+      <div class="minigame" id="tapGame">
+        <div style="font-weight:800;font-size:13px;" id="tapTitle">Bắt mục tiêu (5 lần)</div>
+        <div class="tap-arena" id="tapArena"></div>
+      </div>
+
+      <div class="minigame" id="busyLolGame">
+        <div style="font-weight:800;font-size:13px;">⚔️ Faker đang bận chiến LMHT — Bạn chơi mini-game riêng: né vùng đỏ & hứng tinh thể!</div>
+        <div class="tap-arena" id="lolArena"></div>
+        <div style="font-size:12px;font-weight:700;" id="lolScoreText">Tinh thể: 0/5 · Thời gian: 10s</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "faker_beige_pink_imgs_v3";
+    const PHASES = ["Sáng", "Chiều", "Tối"];
+    const QUESTS = [
+      { name: "Dọn & bày bàn ăn quân", kind: "wipe", pts: 9, room: "kitchen" },
+      { name: "Nấu cháo ấm bụng", kind: "bar", pts: 8, room: "kitchen" },
+      { name: "Lau 6 cúp CKTG sáng bóng", kind: "wipe", pts: 10, room: "trophy" },
+      { name: "Hứng hoa anh đào rơi", kind: "tap", pts: 8, room: "hall" },
+      { name: "Xếp gọn bàn phím & chuột", kind: "wipe", pts: 8, room: "gaming" },
+      { name: "Canh lửa pha trà", kind: "bar", pts: 8, room: "kitchen" },
+      { name: "Bắt bướm cho Mèo Đen", kind: "tap", pts: 9, room: "hall" },
+      { name: "Đánh bóng huy chương vàng", kind: "wipe", pts: 10, room: "trophy" },
+      { name: "Chỉnh đèn bàn học/gaming", kind: "bar", pts: 7, room: "gaming" },
+      { name: "Rửa chén bát sau bữa", kind: "wipe", pts: 8, room: "kitchen" },
+      { name: "Chạm vuốt 5 ngôi sao nhỏ", kind: "tap", pts: 8, room: "hall" },
+      { name: "Sắp lại tủ kính trưng bày", kind: "bar", pts: 9, room: "trophy" },
+      { name: "Thay ga giường trung tính", kind: "wipe", pts: 8, room: "gaming" },
+      { name: "Nướng bánh ngọt nhẹ", kind: "bar", pts: 9, room: "kitchen" },
+      { name: "Gõ nhịp tổng kết ngày", kind: "tap", pts: 10, room: "trophy" }
+    ];
+
+    const def = { day: 1, phase: 0, coins: 45, pts: 0, qIdx: 0, hunger: 75, love: 75, energy: 75, trophyClean: 0 };
+    let s = { ...def, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+
+    const missingImgs = [];
+    function markMissing(name, el) {
+      el.style.display = "none";
+      if (!missingImgs.includes(name)) missingImgs.push(name);
+      say("Thiếu/lệch ảnh: " + missingImgs.join(", ") + " (kiểm tra lại tên file trong Downloads)");
+    }
+
+    const img = document.getElementById("fakerImg");
+    img.onload = () => { img.style.display = "block"; document.getElementById("fakerSvg").style.display = "none"; };
+    const clamp = v => Math.max(0, Math.min(100, v));
+    const say = m => document.getElementById("say").textContent = m;
+
+    function moveRoom(room) {
+      const sq = document.getElementById("squad");
+      sq.classList.remove("r-kitchen", "r-gaming", "r-trophy");
+      if (room === "kitchen") sq.classList.add("r-kitchen");
+      else if (room === "gaming") sq.classList.add("r-gaming");
+      else if (room === "trophy") sq.classList.add("r-trophy");
+    }
+
+    function render() {
+      const pct = Math.round((s.trophyClean / 6) * 100);
+      document.getElementById("vHunger").textContent = Math.round(s.hunger) + "%";
+      document.getElementById("vLove").textContent = Math.round(s.love) + "%";
+      document.getElementById("vEnergy").textContent = Math.round(s.energy) + "%";
+      document.getElementById("vTrophy").textContent = pct + "%";
+      document.getElementById("bHunger").style.width = s.hunger + "%";
+      document.getElementById("bLove").style.width = s.love + "%";
+      document.getElementById("bEnergy").style.width = s.energy + "%";
+      document.getElementById("bTrophy").style.width = pct + "%";
+
+      document.getElementById("pts").textContent = s.pts;
+      document.getElementById("qDone").textContent = s.qIdx;
+      document.getElementById("trophyClean").textContent = s.trophyClean;
+      document.getElementById("coins").textContent = s.coins;
+      document.getElementById("dayBadge").textContent = `Ngày ${s.day} · ${PHASES[s.phase]}`;
+      document.getElementById("lolBtn").disabled = s.pts < 30;
+
+      const q = QUESTS[s.qIdx % QUESTS.length];
+      document.getElementById("questLabel").textContent = `📌 Nhiệm vụ ${s.qIdx + 1}/15: ${q.name} (+${q.pts}đ)`;
+      if (!missingImgs.length) say("Hoàn thành nhiệm vụ (có cả bàn ăn quân) để đủ 30 điểm mở khóa bàn LMHT!");
+      localStorage.setItem(KEY, JSON.stringify(s));
+    }
+
+    function hideAllGames() {
+      ["barGame", "wipeGame", "tapGame", "busyLolGame"].forEach(id => document.getElementById(id).classList.remove("on"));
+    }
+
+    function finishQuest() {
+      const q = QUESTS[s.qIdx % QUESTS.length];
+      s.pts += q.pts; s.qIdx++;
+      if (s.qIdx >= QUESTS.length) {
+        s.qIdx = 0; s.day++; s.trophyClean = Math.max(0, s.trophyClean - 2);
+        say(`🌸 Hoàn tất trọn vẹn 15 nhiệm vụ! Sang Ngày ${s.day}.`);
+      } else {
+        if (s.qIdx % 5 === 0) s.phase = (s.phase + 1) % 3;
+        say(`Xong "${q.name}"! +${q.pts} điểm NV.`);
+      }
+      if (q.room === "trophy") s.trophyClean = 6;
+      render();
+    }
+
+    let barTimer = null, pos = 0, dir = 1, tStart = 35, tWidth = 26;
+    function openBarGame(title) {
+      hideAllGames();
+      tWidth = 22 + Math.random() * 10; tStart = 18 + Math.random() * (60 - tWidth);
+      document.getElementById("barTitle").textContent = title;
+      document.getElementById("target").style.left = tStart + "%";
+      document.getElementById("target").style.width = tWidth + "%";
+      document.getElementById("barGame").classList.add("on");
+      pos = 0; dir = 1; clearInterval(barTimer);
+      barTimer = setInterval(() => {
+        pos += dir * 2.8;
+        if (pos >= 100) { pos = 100; dir = -1; }
+        if (pos <= 0) { pos = 0; dir = 1; }
+        document.getElementById("needle").style.left = pos + "%";
+      }, 20);
+    }
+    document.getElementById("stopBarBtn").onclick = () => {
+      clearInterval(barTimer); barTimer = null;
+      document.getElementById("barGame").classList.remove("on");
+      if (pos >= tStart && pos <= tStart + tWidth) finishQuest();
+      else say("Hụt nhịp rồi, bấm lại mini-game nhé!");
+    };
+
+    let wipeStep = 0;
+    function openWipeGame(title) {
+      hideAllGames(); wipeStep = 0;
+      document.getElementById("wipeTitle").textContent = title;
+      document.getElementById("wipeGame").classList.add("on");
+      drawDots();
+    }
+    function drawDots() {
+      const box = document.getElementById("wipeDots"); box.innerHTML = "";
+      for (let i = 0; i < 6; i++) box.innerHTML += `<div class="dot ${i < wipeStep ? "done" : ""}">${i + 1}</div>`;
+    }
+    document.getElementById("wipeBtn").onclick = () => {
+      wipeStep++; drawDots();
+      if (wipeStep >= 6) { document.getElementById("wipeGame").classList.remove("on"); finishQuest(); }
+    };
+
+    let tapCount = 0;
+    function openTapGame(title) {
+      hideAllGames(); tapCount = 0;
+      document.getElementById("tapTitle").textContent = `${title} (0/5)`;
+      document.getElementById("tapGame").classList.add("on");
+      spawnTap();
+    }
+    function spawnTap() {
+      const arena = document.getElementById("tapArena"); arena.innerHTML = "";
+      const b = document.createElement("button");
+      b.className = "tap-btn"; b.textContent = "🌸 Bắt!";
+      b.style.left = (10 + Math.random() * 72) + "%";
+      b.style.top = (15 + Math.random() * 62) + "%";
+      b.onclick = () => {
+        tapCount++; document.getElementById("tapTitle").textContent = `Bắt mục tiêu (${tapCount}/5)`;
+        if (tapCount >= 5) { document.getElementById("tapGame").classList.remove("on"); finishQuest(); }
+        else spawnTap();
+      };
+      arena.appendChild(b);
+    }
+
+    document.getElementById("playQuestBtn").onclick = () => {
+      const q = QUESTS[s.qIdx % QUESTS.length];
+      moveRoom(q.room);
+      if (q.kind === "bar") openBarGame(q.name);
+      else if (q.kind === "wipe") openWipeGame(q.name);
+      else openTapGame(q.name);
+    };
+
+    document.getElementById("lolBtn").onclick = () => {
+      if (s.pts < 30) return;
+      s.pts -= 30; s.energy = clamp(s.energy - 12);
+      moveRoom("gaming"); hideAllGames();
+      const box = document.getElementById("busyLolGame");
+      const arena = document.getElementById("lolArena");
+      box.classList.add("on");
+      let crystals = 0, sec = 10;
+      say("Faker đang bận đánh LMHT — bạn né vùng đỏ & hứng đủ 5 tinh thể nhé!");
+
+      function drawLol() {
+        arena.innerHTML = "";
+        const h = document.createElement("div");
+        h.className = "hazard";
+        h.style.left = (15 + Math.random() * 65) + "%";
+        h.style.top = (15 + Math.random() * 50) + "%";
+        h.onclick = () => { say("Vướng vùng đỏ rồi, né ra!"); };
+        arena.appendChild(h);
+
+        const c = document.createElement("button");
+        c.className = "tap-btn"; c.textContent = "💎 Hứng";
+        c.style.left = (10 + Math.random() * 72) + "%";
+        c.style.top = (15 + Math.random() * 62) + "%";
+        c.onclick = () => { crystals++; drawLol(); };
+        arena.appendChild(c);
+        document.getElementById("lolScoreText").textContent = `Tinh thể: ${crystals}/5 · Thời gian: ${sec}s`;
+      }
+      drawLol();
+
+      const iv = setInterval(() => {
+        sec--;
+        document.getElementById("lolScoreText").textContent = `Tinh thể: ${crystals}/5 · Thời gian: ${sec}s`;
+        if (sec <= 0 || crystals >= 5) {
+          clearInterval(iv); box.classList.remove("on");
+          if (crystals >= 5) {
+            const g = 18 + Math.floor(Math.random() * 12);
+            s.coins += g; s.love = clamp(s.love + 10);
+            say(`🏆 Faker thắng ván & bạn hứng đủ tinh thể! +${g} xu.`);
+          } else {
+            say("Hết giờ rồi, Faker vẫn đang tập trung — thử lại lượt sau nhé!");
+          }
+          render();
+        }
+      }, 1000);
+      render();
+    };
+
+    document.getElementById("cookBtn").onclick = () => {
+      if (s.coins < 10) return say("Hết xu nấu ăn rồi!");
+      s.coins -= 10; moveRoom("kitchen"); s.hunger = clamp(s.hunger + 26);
+      say("Faker đứng cạnh bếp nấu ăn xong, no bụng rồi!"); render();
+    };
+    document.getElementById("catBtn").onclick = () => {
+      moveRoom("hall"); s.love = clamp(s.love + 12);
+      say("Bé Mèo Đen dụi đầu vào tay Faker, xinh xắn lắm!"); render();
+    };
+
+    const pop = document.getElementById("coinPop");
+    let hidePop = null;
+    setInterval(() => {
+      if (Math.random() < 0.4 && pop.style.display !== "block") {
+        const a = 8 + Math.floor(Math.random() * 10);
+        pop.dataset.a = a; pop.textContent = `🪙 +${a} xu!`;
+        pop.style.top = (76 + Math.random() * 120) + "px";
+        pop.style.left = (16 + Math.random() * 68) + "%";
+        pop.style.display = "block";
+        clearTimeout(hidePop); hidePop = setTimeout(() => { pop.style.display = "none"; }, 3800);
+      }
+    }, 11000);
+    pop.onclick = () => { s.coins += Number(pop.dataset.a || 10); pop.style.display = "none"; render(); };
+
+    document.getElementById("resetBtn").onclick = () => { localStorage.removeItem(KEY); s = { ...def }; moveRoom("hall"); render(); };
+    render();
+  </script>
+</body>
+</html>
